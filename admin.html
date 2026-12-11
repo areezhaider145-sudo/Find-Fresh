@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIND FRESH — Admin</title><style>
+:root{--bg:#050d08;--panel:#0b1b10;--panel2:#102819;--green:#78e344;--bright:#a5f56b;--muted:#a5b5a5;--line:rgba(119,226,68,.24);--white:#f5f8f2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a4826 0%,#07150c 43%,#030805 100%);color:var(--white);font-family:Arial,sans-serif;min-height:100vh}
+.wrap{width:min(1400px,95%);margin:30px auto}header,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1,h2,h3{font-family:Georgia,serif}h1{color:var(--bright)}.panel{background:#0b1b10;border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #35533b;background:#07140b;color:white;font:inherit}
+label{display:block;font-size:13px;color:#c8d8c3;margin:8px 0}form .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+textarea{min-height:82px}button,.tab{border:0;border-radius:8px;padding:11px 16px;background:linear-gradient(135deg,#a8f66a,#39b83d);color:#071108;font-weight:700;cursor:pointer}
+button:hover,.tab:hover{filter:brightness(1.07)}button.secondary,.tab{background:#29452e;color:white}button.danger{background:#9e3028;color:white}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.muted{color:var(--muted)}.status{min-height:20px;color:var(--bright);margin:10px 0}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:12px;border-bottom:1px solid #29432d;vertical-align:top}th{color:var(--bright)}td img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab.active{background:linear-gradient(135deg,#a8f66a,#39b83d);color:#071108}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:linear-gradient(145deg,#102819,#09150d);border:1px solid var(--line);border-radius:14px;padding:18px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;color:var(--bright);margin-top:8px}
+.hidden{display:none!important}.inline-check{display:flex;align-items:center;gap:8px}.inline-check input{width:auto}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#23432a;color:#c5f6a7;font-size:11px}
+#loginPanel{max-width:440px;margin:10vh auto}.order-items{min-width:180px;max-width:280px}.customer-cell{min-width:200px;line-height:1.6}.status-select{min-width:135px}.empty{text-align:center;padding:24px;color:var(--muted)}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){form .fields{grid-template-columns:1fr}.wrap{margin:15px auto}.panel{padding:14px}.stats{grid-template-columns:1fr 1fr}}
+</style></head><body><main class="wrap">
+<header><div><p class="muted">FIND FRESH · STORE MANAGEMENT</p><h1>Admin Dashboard</h1><p class="small">Private management area · Customer information is visible to admins only.</p></div><div class="actions"><a href="index.html" style="color:#a5f56b;align-self:center">View storefront ↗</a><button id="logout" class="secondary hidden">Log out</button></div></header>
+<section id="loginPanel" class="panel"><h2>Admin sign in</h2><p class="muted">Use your Supabase admin email and password.</p><form id="loginForm"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form><p id="loginStatus" class="status" role="status"></p></section>
+<div id="dashboard" class="hidden">
+<div class="stats">
+<div class="stat"><span>Total orders</span><strong id="statOrders">—</strong></div>
+<div class="stat"><span>Pending orders</span><strong id="statPending">—</strong></div>
+<div class="stat"><span>Total order value</span><strong id="statOrderValue">—</strong></div>
+<div class="stat"><span>Paid sales</span><strong id="statPaidSales">—</strong></div>
+</div>
+<nav class="tabs"><button class="tab active" data-tab="orders">Orders & sales</button><button class="tab" data-tab="customers">Customers</button><button class="tab" data-tab="products">Products</button></nav>
+<section id="tab-orders" class="panel"><div class="toolbar"><div><h2>Orders & sales</h2><p class="small">Review orders, delivery details, order items, and payment status.</p></div><button id="refreshOrders" class="secondary">Refresh</button></div><p id="ordersStatus" class="status"></p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer & delivery</th><th>Items</th><th>Total</th><th>Payment</th><th>Order status</th><th>Update</th></tr></thead><tbody id="orderRows"></tbody></table></div></section>
+<section id="tab-customers" class="panel hidden"><div class="toolbar"><div><h2>Customers</h2><p class="small">Create, edit, and manage customer contact and delivery records.</p></div><button id="refreshCustomers" class="secondary">Refresh</button></div>
+<form id="customerForm" style="margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px"><input id="customerId" type="hidden"><h3 id="customerFormHeading">Add customer</h3><div class="fields">
+<label>Full name<input id="customerName" required maxlength="120"></label><label>Phone number<input id="customerPhone" required maxlength="30"></label>
+<label>Email<input id="customerEmail" type="email" maxlength="160"></label><label>City<input id="customerCity" required maxlength="100"></label>
+<label style="grid-column:1/-1">Delivery address<textarea id="customerAddress" required maxlength="500"></textarea></label></div>
+<div class="actions"><button id="customerSave" type="submit">Add customer</button><button id="customerCancel" type="button" class="secondary hidden">Cancel edit</button></div><p id="customerFormStatus" class="status"></p></form>
+<p id="customersStatus" class="status"></p><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Delivery address</th><th>Orders</th><th>Customer value</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div></section>
+<section id="tab-products" class="panel hidden"><div class="toolbar"><div><h2 id="formHeading">Add a product</h2><p class="small">Active products appear in the storefront category that matches their category.</p></div><button id="resetForm" class="secondary" type="button">Clear form</button></div>
+<form id="productForm"><input id="productId" type="hidden"><div class="fields">
+<label>Product name<input id="name" required maxlength="160"></label>
+<label>Category<select id="category" required><option value="banana">Banana Chips</option><option value="fast">Frozen Fast Foods</option><option value="traditional">Frozen Traditional</option></select></label>
+<label>Price (PKR)<input id="price" type="number" min="0" step="0.01" required></label>
+<label>Stock quantity<input id="stock" type="number" min="0" step="1" value="0" required></label>
+<label>Tag<input id="tag" maxlength="80" placeholder="e.g. Bestseller"></label>
+<label>Image URL<input id="image_url" type="url" placeholder="https://..."></label>
+<label style="grid-column:1/-1">Description<textarea id="description"></textarea></label>
+<label class="inline-check"><input id="active" type="checkbox" checked> Active (visible in store)</label>
+</div><div class="actions"><button id="saveBtn" type="submit">Add product</button><button id="cancelEdit" type="button" class="secondary hidden">Cancel edit</button></div><p id="formStatus" class="status"></p></form>
+<div class="toolbar" style="margin-top:28px"><h2>Product catalogue</h2><input id="search" placeholder="Search products..." style="max-width:260px"></div><p id="productsStatus" class="status"></p><div class="table-wrap"><table><thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></section>
+</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin.js"></script></body></html>
