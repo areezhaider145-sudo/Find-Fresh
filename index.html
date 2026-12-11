@@ -216,6 +216,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;mi
   .nav-actions .header-account,.nav-actions .header-orders,.nav-actions .bag,.nav-actions .whatsapp-float,.nav-actions .menu{flex-basis:34px;width:34px;height:34px;min-width:34px}
 }
 
+
+/* FIND FRESH cart: smooth top-drop animation */
+.drawer-backdrop{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity .28s ease,visibility .28s ease}
+.cart-drawer{left:50%;right:auto;top:0;width:min(560px,100%);height:auto;max-height:min(90dvh,820px);border:1px solid #5b914b;border-top:0;border-radius:0 0 24px 24px;overflow:hidden;transform:translate(-50%,-110%);opacity:.96;box-shadow:0 24px 80px #000b;transition:transform .48s cubic-bezier(.2,.85,.25,1),opacity .3s ease}
+.cart-open .cart-drawer{transform:translate(-50%,0);opacity:1;animation:findFreshCartDrop .62s cubic-bezier(.18,.9,.28,1) both}
+@keyframes findFreshCartDrop{0%{transform:translate(-50%,-110%)}72%{transform:translate(-50%,3%)}88%{transform:translate(-50%,-1%)}100%{transform:translate(-50%,0)}}
+.cart-items{min-height:90px;max-height:52dvh;overflow:auto}
+.drawer-head{flex-shrink:0}
+.cart-drawer .subtotal,.cart-drawer .note{flex-shrink:0}
+@media(max-width:600px){.cart-drawer{width:100%;max-height:88dvh;border-radius:0 0 20px 20px}.cart-items{max-height:48dvh}.drawer-head{padding:19px 18px 14px}}
+@media(prefers-reduced-motion:reduce){.cart-drawer,.drawer-backdrop{animation:none!important;transition:none!important}.cart-open .cart-drawer{animation:none!important}}
+
 </style>
 </head>
 <body>
