@@ -228,6 +228,20 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;mi
 @media(max-width:600px){.cart-drawer{width:100%;max-height:88dvh;border-radius:0 0 20px 20px}.cart-items{max-height:48dvh}.drawer-head{padding:19px 18px 14px}}
 @media(prefers-reduced-motion:reduce){.cart-drawer,.drawer-backdrop{animation:none!important;transition:none!important}.cart-open .cart-drawer{animation:none!important}}
 
+
+/* Center-screen order confirmation and My Order shortcut */
+.order-placed-modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:20px;background:#000d;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.order-placed-modal.open{display:flex;animation:orderPlacedFade .22s ease both}
+.order-placed-card{position:relative;width:min(420px,100%);padding:34px 25px 28px;text-align:center;background:linear-gradient(155deg,#183322,#09140d);border:1px solid #8bd66c;border-radius:24px;box-shadow:0 24px 90px #000c;animation:orderPlacedPop .38s cubic-bezier(.18,.9,.28,1) both}
+.order-placed-card .order-check{width:58px;height:58px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#a8f66a;color:#071108;font-size:30px;font-weight:900}
+.order-placed-card h2{margin:0 0 9px;font:700 27px 'Lora';color:#f7fff2}
+.order-placed-card p{margin:0 auto 20px;max-width:310px;color:#c1d4bc;font-size:13px;line-height:1.6}
+.order-placed-card .my-order-button{width:100%;padding:15px 20px;border:0;border-radius:28px;background:linear-gradient(135deg,#b4f779,#45bd48);color:#071108;font-weight:900;letter-spacing:.7px;cursor:pointer}
+.order-placed-card .order-placed-close{position:absolute;top:12px;right:15px;border:0;background:transparent;color:#f5fff0;font-size:27px;cursor:pointer}
+@keyframes orderPlacedFade{from{opacity:0}to{opacity:1}}
+@keyframes orderPlacedPop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.order-placed-modal.open,.order-placed-card{animation:none}}
+
 </style>
 </head>
 <body>
@@ -338,6 +352,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;mi
 </div></section>
 <section aria-label="Your orders" aria-modal="true" class="customer-modal" id="ordersModal" role="dialog">
 <div class="customer-dialog"><button class="modal-close" data-close-modal="ordersModal" aria-label="Close">×</button><h2>Your orders</h2><p>Order history and live status linked to your account.</p><div id="ordersList"><p>Loading your orders…</p></div><p class="customer-message" id="ordersMessage" aria-live="polite"></p></div></section>
+<section aria-label="Order placed successfully" aria-modal="true" class="order-placed-modal" id="orderPlacedModal" role="dialog">
+<div class="order-placed-card"><button class="order-placed-close" id="closeOrderPlaced" type="button" aria-label="Close">×</button><div class="order-check" aria-hidden="true">✓</div><h2>Order placed!</h2><p>Your FIND FRESH order has been received. Tap below to view your order and follow its status.</p><button class="my-order-button" id="viewMyOrder" type="button">📦 MY ORDER</button></div>
+</section>
 <footer><span>© 2026 FIND FRESH. All rights reserved.</span><span>GOOD THINGS. KEPT FRESH. <span style="color:#b5ff69">✳</span></span><a class="admin-entry" href="admin.html">ADMIN PANEL</a></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
@@ -378,6 +395,10 @@ document.querySelectorAll('[data-close-modal]').forEach(b=>b.addEventListener('c
 function prettyStatus(s){return ({pending:'Pending',confirmed:'Confirmed',processing:'Processing',shipped:'On the way',delivered:'Delivered',cancelled:'Cancelled'})[s]||s;}
 async function showCustomerOrders(){if(!db){alert('Order service is unavailable.');return;}await syncSession();if(!currentSession){setAuthMode('signin');showModal('accountModal');document.getElementById('accountMessage').textContent='Please sign in to see your orders.';return;}showModal('ordersModal');const list=document.getElementById('ordersList');list.innerHTML='<p>Loading your orders…</p>';const {data,error}=await db.from('orders').select('id,order_number,status,payment_status,payment_method,total,created_at,order_items(product_name,quantity,line_total)').order('created_at',{ascending:false}).limit(100);if(error){list.textContent='Could not load orders: '+error.message;return;}if(!data?.length){list.innerHTML='<p>You have no orders yet. Your orders will appear here after checkout.</p>';return;}list.replaceChildren();data.forEach(o=>{const card=document.createElement('article');card.className='order-card';const h=document.createElement('h3');h.textContent='Order '+o.order_number;const status=document.createElement('span');status.className='order-status';status.textContent=prettyStatus(o.status);const items=document.createElement('p');items.textContent=(o.order_items||[]).map(i=>i.product_name+' × '+i.quantity).join(', ');const total=document.createElement('p');total.textContent='Total: '+money(o.total);const pay=document.createElement('p');pay.textContent='Payment: '+(o.payment_status==='paid'?'Paid':o.payment_status==='refunded'?'Refunded':'Pending · Cash on delivery');const date=document.createElement('p');date.textContent=new Date(o.created_at).toLocaleString();card.append(h,status,items,total,pay,date);list.append(card);});}
 document.getElementById('ordersButton').addEventListener('click',showCustomerOrders);
+document.getElementById('closeOrderPlaced').addEventListener('click',()=>hideModal('orderPlacedModal'));
+document.getElementById('viewMyOrder').addEventListener('click',()=>{hideModal('orderPlacedModal');showCustomerOrders();});
+document.getElementById('orderPlacedModal').addEventListener('click',e=>{if(e.target===e.currentTarget)hideModal('orderPlacedModal');});
+
 
 function renderCart(){
   const entries=Object.entries(cart);countEl.textContent=cartCount();
@@ -486,7 +507,7 @@ document.getElementById('checkoutForm').addEventListener('submit',async e=>{
   if(error){msg.textContent=error.message;return;}
   const orderNo=data?.order_number||'received';
   msg.textContent='Thank you! Your order '+orderNo+' has been received. FIND FRESH will contact you to confirm delivery.';
-  Object.keys(cart).forEach(k=>delete cart[k]);renderCart();form.reset();document.getElementById('ordersMessage').textContent='';setTimeout(()=>{setCheckout(false);closeCart();msg.textContent='';},5000);
+  Object.keys(cart).forEach(k=>delete cart[k]);renderCart();form.reset();document.getElementById('ordersMessage').textContent='';setCheckout(false);closeCart();showModal('orderPlacedModal');
 });
 const nav=document.getElementById('nav');
 document.getElementById('menu').addEventListener('click',()=>nav.classList.toggle('open'));
