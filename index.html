@@ -540,7 +540,7 @@ document.querySelectorAll('.category').forEach(btn=>btn.addEventListener('click'
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.section-head,.card,.story-box').forEach(el=>el.classList.add('reveal'));
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-syncSession();if(db)db.auth.onAuthStateChange((event,session)=>{currentSession=session;updateAccountButton();if(event==='PASSWORD_RECOVERY'){document.getElementById('accountForm').hidden=true;document.getElementById('newPasswordPanel').hidden=false;showModal('accountModal');return;}if(session){document.body.classList.remove('auth-gate');hideModal('accountModal');}else{document.body.classList.add('auth-gate');showModal('accountModal');}});});
+syncSession();if(db)db.auth.onAuthStateChange((event,session)=>{currentSession=session;updateAccountButton();if(event==='PASSWORD_RECOVERY'){document.getElementById('accountForm').hidden=true;document.getElementById('newPasswordPanel').hidden=false;showModal('accountModal');return;}if(session){document.body.classList.remove('auth-gate');hideModal('accountModal');}else{document.body.classList.add('auth-gate');showModal('accountModal');}});
 loadStoreProductsWithMap();
 </script>
 </body></html>
